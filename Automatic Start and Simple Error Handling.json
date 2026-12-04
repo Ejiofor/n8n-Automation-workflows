@@ -1,0 +1,453 @@
+{
+  "name": "Automatic Start and Simple Error Handling",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                3,
+                4,
+                2,
+                5
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -768,
+        -64
+      ],
+      "id": "71af60d8-9b31-4b51-b2a4-7e9204e7a870",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1bcqrLhh65AIWZZmLMhpSTrWRnsIW2TpH5UA3-_HnQNI",
+          "mode": "list",
+          "cachedResultName": "Klarbüro Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bcqrLhh65AIWZZmLMhpSTrWRnsIW2TpH5UA3-_HnQNI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Tabellenblatt1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bcqrLhh65AIWZZmLMhpSTrWRnsIW2TpH5UA3-_HnQNI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -560,
+        -64
+      ],
+      "id": "08a2ec8e-26e3-4fdd-803f-a333137c4f25",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WL1Rcc3nN8CuVjHn",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a6bfa1fc-af21-4a48-9c7b-f8a9042d5ffd",
+              "leftValue": "={{ $json.col_7 }}",
+              "rightValue": "new",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        -64
+      ],
+      "id": "af2f7d2c-d2b5-400b-9839-9c57917ca26d",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "leads",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -64
+      ],
+      "id": "5397467a-a193-4a4f-b847-5cd2c2b31150",
+      "name": "collate leads"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient }}",
+        "subject": "[{{ $json.execution_type === 'test' ? 'TEST' : 'LIVE' }}] Daily Lead Check – {{ $json.leads.length }} new leads",
+        "emailType": "text",
+        "message": "Good morning Jana,  new requests for the free office analysis: {{ $json.leads.map(l => '• ' + l.lead_id + ' – ' + l.company).join('\\n') }}  Your Klarbüro automation\n\n\n\n\nStarted by: {{ $json.started_by }} ({{ $json.execution_type }}) at {{ $json.started_at }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -64
+      ],
+      "id": "d0aaa66d-fea3-43e0-894b-493a578bc7f6",
+      "name": "Send a message",
+      "webhookId": "9e1dc605-24b8-42a1-8562-21d9811400d6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tUEbJnsP5XIf7s",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "Schedule: Mon–Fri 08:00 (Cron 0 8 * * 1-5)\nTimezone: Europe/Berlin (workflow setting)\nReason: Sales gets new leads before the workday starts; only business days."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "1a99f2af-0068-411a-9e02-78b7fb12e678",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0fa9ae94-8963-4e0f-9226-098c61d69ab4",
+              "name": "execution_type",
+              "value": "={{ $execution.mode }}",
+              "type": "string"
+            },
+            {
+              "id": "e1bb0803-7d5d-4b71-b977-67b2eeb90d1e",
+              "name": "started_by",
+              "value": "={{ $execution.mode === 'test' ? 'manual test (Execute workflow)' : 'Schedule Trigger (automatic)' }}",
+              "type": "string"
+            },
+            {
+              "id": "392ef72b-5bbb-4cc9-b2ca-58827a56c356",
+              "name": "started_at",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        64,
+        -64
+      ],
+      "id": "7cce5ae0-9ded-4eec-a4d5-1db4c6759993",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "Gmail node is failing because recipient output value from edit fields is missing. The error in email node seems to have been supressed becuased in the settings of gmail node it is set to continue execution with error-output"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "40d80783-7e72-45ac-93ce-0750e008fb89",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1585b40-3be7-4cc6-b2f6-0a6819c27b2e",
+              "name": "workflow",
+              "value": "={{ $workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f17541ae-f251-45f2-b558-7c96f2afa10d",
+              "name": "error_time",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }} ({{ $now.zoneName }})",
+              "type": "string"
+            },
+            {
+              "id": "f88ec02d-2169-48f8-bac7-445b96d6db24",
+              "name": "error_message",
+              "value": "={{ $json.error }}",
+              "type": "string"
+            },
+            {
+              "id": "c397a430-1317-44b7-9315-1d6669e45eda",
+              "name": "execution_type",
+              "value": "={{ $execution.mode }}",
+              "type": "string"
+            },
+            {
+              "id": "c76ed88d-0631-4c7b-b768-457b921f6663",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "17225dd3-c021-45e1-bbbd-311129e3de98",
+              "name": "suspected_cause",
+              "value": "={{ /Bad request/.test($json.error) ? 'input data (field recipient)' : /Authorization failed|Forbidden/.test($json.error) ? 'credentials' : 'external service / unclear' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        32
+      ],
+      "id": "c63ea3e3-1255-4358-b377-41b379e2c3f4",
+      "name": "prepare error log"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1bcqrLhh65AIWZZmLMhpSTrWRnsIW2TpH5UA3-_HnQNI",
+          "mode": "list",
+          "cachedResultName": "Klarbüro Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bcqrLhh65AIWZZmLMhpSTrWRnsIW2TpH5UA3-_HnQNI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1287269362,
+          "mode": "list",
+          "cachedResultName": "error log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bcqrLhh65AIWZZmLMhpSTrWRnsIW2TpH5UA3-_HnQNI/edit#gid=1287269362"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_time",
+              "displayName": "error_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_type",
+              "displayName": "execution_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "suspected_cause",
+              "displayName": "suspected_cause",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        32
+      ],
+      "id": "bfb56e47-05ae-4f5f-9ac1-34d31edf3551",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WL1Rcc3nN8CuVjHn",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "collate leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "collate leads": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [],
+        [
+          {
+            "node": "prepare error log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare error log": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Berlin",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "633ab096-bf85-472d-b19c-d88a8e9aa71c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "Dxlw5HQRGV8lLwGE",
+  "tags": []
+}

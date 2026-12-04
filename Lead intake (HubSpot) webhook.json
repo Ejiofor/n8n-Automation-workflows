@@ -1,0 +1,234 @@
+{
+  "name": "Lead intake (HubSpot) webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hubspot-lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -352,
+        -64
+      ],
+      "id": "483161c8-0923-4700-a49c-15da4b40c0d5",
+      "name": "Webhook",
+      "webhookId": "660f8771-a141-4ddf-ba18-9e21997fedfc"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"accepted\",\n  \"message\": \"Lead event received and queued for processing\",\n  \"eventId\": \"{{ $('Webhook').item.json.body.eventId }}\",\n  \"leadId\": \"{{ $('Webhook').item.json.body.data.leadId }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        272,
+        -64
+      ],
+      "id": "7490f820-9ae2-405c-b126-a2d5971c7ccb",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b16cd833-8e9c-439d-b6ac-03feb6e2efd3",
+              "leftValue": "={{ $json.headers['x-webhook-token'] }}",
+              "rightValue": "kb-practice-2f9c71",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        -64
+      ],
+      "id": "fae6b849-d99a-4ce1-8ca4-20d20199dcfb",
+      "name": "secret-valid"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"rejected\",\n  \"reason\": \"invalid_or_missing_secret\"\n}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        112,
+        80
+      ],
+      "id": "603bdbcd-6db0-4614-9ea3-762c5d50ec1f",
+      "name": "Respond 403 forbidden"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"rejected\",\n  \"reason\": \"missing_or_invalid_fields\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        80
+      ],
+      "id": "fd4a2929-eaf7-4a61-90f1-0921490f27b7",
+      "name": "Respond 400 invalid"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "47526dc2-f946-4539-a143-5a2869c4c00f",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cdb6addc-844f-4ea6-9fcd-002cf7d3e22e",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "lead.created",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "96fb05f4-6f88-484d-b89e-ea0cb32a7f3f",
+              "leftValue": "={{ $json.body.data.leadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cb5b31a4-9320-42df-b64e-3244c1060783",
+              "leftValue": "={{ $json.body.data.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        -64
+      ],
+      "id": "3eae4d3d-536a-4050-a425-ad36da1b0a90",
+      "name": "valid-lead-event"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "secret-valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "secret-valid": {
+      "main": [
+        [
+          {
+            "node": "valid-lead-event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 403 forbidden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "valid-lead-event": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a8b0d056-efab-4d01-83c5-684c9bc4c808",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "frSsj0GOKbAB0GPh",
+  "tags": []
+}

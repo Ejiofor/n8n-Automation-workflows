@@ -1,0 +1,346 @@
+{
+  "name": "CRM API Request from n8n",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        -128
+      ],
+      "id": "ec92ac47-86a0-482a-85fe-d8e795da9b38",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts?limit=1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -544,
+        -128
+      ],
+      "id": "2e683df6-47c7-44d3-84da-20015fca5eca",
+      "name": "Test: list 1 contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "2ao4MdiE3ij8FH77",
+          "name": "HubSpot Service Key(Read and Write)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c4c3fad5-2339-4d3b-b2dd-00a54663ee59",
+              "name": "crmid",
+              "value": "938551684307",
+              "type": "string"
+            },
+            {
+              "id": "58d4bc2c-3c0d-4d14-a6cb-da90c771733a",
+              "name": "firstname",
+              "value": "Greta",
+              "type": "string"
+            },
+            {
+              "id": "06b20403-edbd-4762-96bc-9af8dfd1e860",
+              "name": "phone",
+              "value": "+49 341 5551516",
+              "type": "string"
+            },
+            {
+              "id": "cd34d214-37dd-4f37-b7ef-4c5354728295",
+              "name": "industry",
+              "value": "Health care",
+              "type": "string"
+            },
+            {
+              "id": "711dcc48-ede8-4e36-b571-371e207034a4",
+              "name": "kontaktnummer",
+              "value": "000105",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -560,
+        48
+      ],
+      "id": "79cbac17-b133-429c-9f23-96af14569be8",
+      "name": "Source: invoicing item"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $json.crmid }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"properties\": {\n    \"phone\": \"+49 341 5551516\",\n    \"industry\": \"Health care\"\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -320,
+        48
+      ],
+      "id": "2d02a9ed-400a-497a-a054-9cd39917ac90",
+      "name": "patch-contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "2ao4MdiE3ij8FH77",
+          "name": "HubSpot Service Key(Read and Write)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $('Source: invoicing item').item.json.crmid }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"properties\": {\n    \"phone\": \"+49 341 5551517\",\n    \"industry\": \"IT Consulting\"\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -96,
+        240
+      ],
+      "id": "3271601e-fdfb-4b37-8d80-4c3bd82d73f0",
+      "name": "patch-contact1",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "2ao4MdiE3ij8FH77",
+          "name": "HubSpot Service Key(Read and Write)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a1c8b5f7-57af-43c8-97fd-d3d3d2a3c5bc",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        240
+      ],
+      "id": "ec26e89f-b0e5-4151-ba6d-f7bad936b294",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $json.crmid }}?properties=firstname,lastname,email,phone,industry,jobtitle",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -320,
+        240
+      ],
+      "id": "e9923d6c-6a3e-444d-8042-1a4a49a484e2",
+      "name": "Get-contact(before)",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "2ao4MdiE3ij8FH77",
+          "name": "HubSpot Service Key(Read and Write)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "=PATCH failed: {{ $json.statusCode }} {{ $json.body.category }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        320,
+        336
+      ],
+      "id": "623f1fbb-8e2e-41b7-8e3d-1312c15f5819",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $('Source: invoicing item').item.json.crmid }}?properties=firstname,lastname,email,phone,industry,jobtitle",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        384,
+        64
+      ],
+      "id": "f28333a0-00c0-4a5c-af80-4d6250ee2a01",
+      "name": "Get-contact(after)",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "2ao4MdiE3ij8FH77",
+          "name": "HubSpot Service Key(Read and Write)"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Test: list 1 contact",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Source: invoicing item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Source: invoicing item": {
+      "main": [
+        [
+          {
+            "node": "patch-contact",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get-contact(before)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "patch-contact": {
+      "main": [
+        []
+      ]
+    },
+    "patch-contact1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get-contact(before)": {
+      "main": [
+        [
+          {
+            "node": "patch-contact1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get-contact(after)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "05f6ce75-1384-4dc7-ad76-83b3404af7be",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "4TODa0nrgrmOBH5f",
+  "tags": []
+}

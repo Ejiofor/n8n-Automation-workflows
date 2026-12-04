@@ -1,0 +1,267 @@
+{
+  "name": "API-request-und-Run-log-assignment",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "607ff748-2571-47f9-9f46-5d12672c2ed4",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://dummyjson.com/users",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limi",
+              "value": "10"
+            },
+            {
+              "name": "select",
+              "value": "firstName,lastName,email,role,company"
+            },
+            {
+              "name": "sortBy",
+              "value": "lastName"
+            },
+            {
+              "name": "order",
+              "value": "asc"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "75db9f78-1e73-45b3-a2e8-241056b2f591",
+      "name": "Get Users"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.users",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "29e62f89-d048-4dbf-88d1-d6736415a4a6",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7ae2b1f-4203-4852-a77d-61ed39a84739",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "18e625eb-8b13-4a02-bb79-90d9665bb4d8",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "2b0fa22a-4c63-4382-8f52-c76be1780269",
+              "name": "role",
+              "value": "={{ $json.role }}",
+              "type": "string"
+            },
+            {
+              "id": "62c8ad38-507f-4bee-8c83-85598b6b31a8",
+              "name": "fullname",
+              "value": "={{ $json.firstName }} {{ $json.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "b49048dd-4cb8-4f24-8533-4c0cbdb4646f",
+              "name": "company.name",
+              "value": "={{ $json.company.name }}",
+              "type": "string"
+            },
+            {
+              "id": "5d1ddfc0-5a03-4662-8fde-4751743b35e1",
+              "name": "company.department",
+              "value": "={{ $json.company.department }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "725f7fd2-6e66-4857-b64f-d96c08633a77",
+      "name": "Select Business Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dummyjson.com/users/add",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"firstName\": \"Sofia\",\n  \"lastName\": \"Neumann\",\n  \"email\": \"s.neumann@kanzlei-neumann.example.com\",\n  \"phone\": \"+49 30 1234567\",\n  \"role\": \"user\",\n  \"company\": { \"name\": \"Kanzlei Neumann\", \"department\": \"Legal\" }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        224
+      ],
+      "id": "cde93285-da6b-49b9-b28b-83a579b45bad",
+      "name": "POST Create Customer"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c7f6761-2287-4960-b47b-755006e53788",
+              "name": "statusCode",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "375dd833-3120-44ba-b386-9053d0cf45de",
+              "name": "executionId",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "e2499664-538a-47c3-bfd9-da9bfaea4e1c",
+              "name": "timestamp",
+              "value": "={{ $now.toUTC().toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "baba9205-3e6b-41de-a938-8688d9966ab2",
+              "name": "action",
+              "value": "=POST /users/add: created customer {{ $json.body.firstName }} {{ $json.body.lastName }} (id {{ $json.body.id }})",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        224
+      ],
+      "id": "9aec7791-b0b5-4e95-a363-d1e1009709ab",
+      "name": "Run log"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Users",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "POST Create Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Users": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Select Business Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Create Customer": {
+      "main": [
+        [
+          {
+            "node": "Run log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8f8714ad-fa2f-48cc-9627-a01e5240c702",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "eskQ5XsVkd0FWq4u",
+  "tags": []
+}

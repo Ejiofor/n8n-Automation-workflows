@@ -1,0 +1,1027 @@
+{
+  "name": "error-handling-zahlungseingang-sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zahlungseingang",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1920,
+        -1056
+      ],
+      "id": "f4f50729-3880-46a0-824a-00d399a5fe60",
+      "name": "Webhook",
+      "webhookId": "83747427-02b9-4545-af54-fd729484d67f"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.stripe.com/v1/invoices/in_1Ui5eQ1J2i3Ap1xF0RfSh872/pay",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "stripeApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "value": "="
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "paid_out_of_band",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1296,
+        -1056
+      ],
+      "id": "cf6e7c96-3902-4b3f-a813-4025d651654a",
+      "name": "HTTP Request",
+      "credentials": {
+        "stripeApi": {
+          "id": "U3Bk79r2f8I8InLz",
+          "name": "Geheimschlüssel"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node \"Map payment\" – Mode: Run Once for All Items\n// Pulls the fields we need out of the webhook body and builds the idempotency key.\nreturn $input.all().map(item => {\n  const b = item.json.body || {};\n  const d = b.data || {};\n  return {\n    json: {\n      event_id: b.id,                       // e.g. evt_7Q2M9K\n      event_type: b.type,                   // e.g. payment.succeeded\n      payment_id: d.payment_id,\n      invoice_no: d.invoice_no,\n      amount: d.amount,\n      currency: d.currency || 'EUR',\n      customer_email: d.email,\n      idem_key: `${d.payment_id}:${b.type}`, // business key, not the timestamp\n      workflow_version: 'v1.0.0',\n      // test helper: comma-separated status codes per attempt, e.g. \"503,429,200\"\n      simulate: b.simulate || '200',\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1712,
+        -1056
+      ],
+      "id": "cf57264d-42f9-4c17-8f37-cbc403682397",
+      "name": "Map payment"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "deal",
+        "stage": "6562303218",
+        "additionalFields": {
+          "amount": "={{ $('Map payment').item.json.amount }}",
+          "closeDate": "={{ $now.toISO() }}",
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "invoice_no",
+                "value": "={{ $('Map payment').item.json.invoice_no }}"
+              }
+            ]
+          },
+          "description": "=Event {{ $('Map payment').item.json.event_id }} · payment {{ $('Map payment').item.json.payment_id }}",
+          "dealName": "=Zahlung {{ $('Map payment').item.json.invoice_no }} – {{ $('Map payment').item.json.amount }} €",
+          "pipeline": "default"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -1504,
+        -1056
+      ],
+      "id": "c45d59d8-9c8d-4487-a9cd-5b7a149c3907",
+      "name": "Create a deal",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "Yz7VF0onJBXG7yg3",
+          "name": "n8n deals"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "nwofor@ymail.com",
+        "subject": "=Thank you for your payment – invoice {{ $('Map payment').item.json.invoice_no }}",
+        "emailType": "text",
+        "message": "=Dear customer, we received €{{ $('Map payment').item.json.amount }} for invoice {{ $('Map payment').item.json.invoice_no }}. Thank you! Klarbüro",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1088,
+        -1056
+      ],
+      "id": "7d26057d-bfed-41e6-ba33-6056da556a08",
+      "name": "Send a message",
+      "webhookId": "1b189d13-46c0-48d1-8a6b-05f8eb88f745",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tUEbJnsP5XIf7s",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "call",
+        "metadata": {
+          "body": "=Payment {{ $('Map payment').item.json.amount }} EUR received for {{ $('Map payment').item.json.invoice_no }} ({{ $('Map payment').item.json.event_id }})"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -800,
+        -1040
+      ],
+      "id": "45fdfcec-c57f-43e8-8c87-6504e6f911ea",
+      "name": "Create an engagement",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "4QS9jUZmROqGPtLS",
+          "name": "contact-schema-write-read"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zahlungseingang",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2016,
+        -784
+      ],
+      "id": "15157fcd-f5ec-4218-923d-b0ed1e39fd08",
+      "name": "payment received",
+      "webhookId": "83747427-02b9-4545-af54-fd729484d67f"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "deal",
+        "stage": "6562303218",
+        "additionalFields": {
+          "amount": "={{ $('Map payment1').item.json.amount }}",
+          "closeDate": "={{ $now.toISO() }}",
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "invoice_no",
+                "value": "={{ $('Map payment1').item.json.invoice_no }}"
+              }
+            ]
+          },
+          "description": "=Event {{ $('Map payment1').item.json.event_id }} · payment {{ $('Map payment1').item.json.payment_id }}",
+          "dealName": "=Zahlung {{ $('Map payment1').item.json.invoice_no }} – {{ $('Map payment1').item.json.amount }} €",
+          "pipeline": "default"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -1648,
+        -784
+      ],
+      "id": "dee5c9fa-3d32-4441-81e8-e7cf9963774b",
+      "name": "book payment1",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "Yz7VF0onJBXG7yg3",
+          "name": "n8n deals"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node \"Classify response\" (Task 2 version)\n// The HubSpot node (On Error: Continue) outputs only { error: \"<message>\" }.\n// n8n uses fixed messages per HTTP status, so the status can be read back:\nfunction statusOf(msg) {\n  const m = String(msg).toLowerCase();\n  if (m.includes('too many requests')) return 429;\n  if (m.includes('service unavailable')) return 503;\n  if (m.includes('bad gateway')) return 502;\n  if (m.includes('gateway timed out')) return 504;\n  if (m.includes('timed out') || m.includes('timeout') || m.includes('econnreset')) return 0;  // outcome unknown\n  if (m.includes('not able to process') || m.includes('failed to process')) return 500;\n  if (m.includes('authorization failed')) return 401;\n  if (m.includes('forbidden')) return 403;\n  if (m.includes('could not be found')) return 404;\n  if (m.includes('bad request')) return 400;\n  if (m.includes('invalid or could not be processed') || m.includes('already') || m.includes('conflict')) return 409; // other 4xx, e.g. unique payment_idem_key taken\n  return 422;\n}\nconst RETRY = [429, 500, 502, 503, 504];   // temporary: waiting helps\nconst CHECK_FIRST = [409, 423];            // look at the target first\nreturn $input.all().map(item => {\n  const code = item.json.error ? statusOf(item.json.error) : 200;  // no error = deal created\n  let decision;\n  if (code >= 200 && code < 300) decision = 'success';\n  else if (RETRY.includes(code)) decision = 'retry';\n  else if (CHECK_FIRST.includes(code) || code === 0) decision = 'check';\n  else decision = 'fix';            // 400 401 403 404 422 → no retry\n  return { json: { ...item.json, decision } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1456,
+        -784
+      ],
+      "id": "fdc5cb06-0685-4c0f-965a-e67d28e3cd17",
+      "name": "classify response"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "38bde53c-db22-4e9d-9582-62f132a21f9c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "success"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f296ca67-2981-406c-b87a-22e3e5d6affc",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "retry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "retry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edf86831-17ff-4f36-b9f1-8e391b00dec5",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "fix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fix"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "77df35d0-ed66-416d-8b81-1b6cb829a9bb",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none",
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1248,
+        -784
+      ],
+      "id": "b2e7adf3-5712-4166-9e53-e78a6bf737ab",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b4f6606-ab04-41d7-ad8f-e0a046995f6c",
+              "name": "status",
+              "value": "processed",
+              "type": "string"
+            },
+            {
+              "id": "5a273324-3375-40a4-af2d-eae188c29a96",
+              "name": "processed_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -640,
+        -864
+      ],
+      "id": "0b6f4c69-bcc6-44c3-8f1f-a90c5b6c7af4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.waitSeconds }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -880,
+        -768
+      ],
+      "id": "f4b2de56-9409-4118-b6c4-ff0705151f50",
+      "name": "Wait",
+      "webhookId": "77e798bb-e258-406d-bc3b-dd5ceaf526ee",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ JSON.stringify({ event_id: $json.event_id, idem_key: $json.idem_key, invoice_no: $json.invoice_no, payment_id: $json.payment_id, final_status: $json.final_status, last_status: $json.last_status, attempt: $json.attempt, workflow_version: $json.workflow_version, last_step: 'none', last_response: $json.last_response }) }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        -640
+      ],
+      "id": "f0ee7aef-880a-44a0-8e3d-6ddc9b4b9201",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "deal",
+        "operation": "search",
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "payment_idem_key",
+                    "value": "={{ $json.idem_key }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -1040,
+        -592
+      ],
+      "id": "841dedce-a045-4074-b3ba-efd533c6f926",
+      "name": "Search for deals",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "Yz7VF0onJBXG7yg3",
+          "name": "n8n deals"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node \"Map payment\" – Mode: Run Once for All Items\n// Pulls the fields we need out of the webhook body and builds the idempotency key.\nreturn $input.all().map(item => {\n  const b = item.json.body || {};\n  const d = b.data || {};\n  return {\n    json: {\n      event_id: b.id,                       // e.g. evt_7Q2M9K\n      event_type: b.type,                   // e.g. payment.succeeded\n      payment_id: d.payment_id,\n      invoice_no: d.invoice_no,\n      amount: d.amount,\n      currency: d.currency || 'EUR',\n      customer_email: d.email,\n      idem_key: `${d.payment_id}:${b.type}`, // business key, not the timestamp\n      workflow_version: 'v1.0.0',\n      // test helper: comma-separated status codes per attempt, e.g. \"503,429,200\"\n      simulate: b.simulate || '200',\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1840,
+        -784
+      ],
+      "id": "b0a53162-d891-402a-a395-655dd05fe0a4",
+      "name": "Map payment1"
+    },
+    {
+      "parameters": {
+        "content": "TASK 1",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1680,
+        -1152
+      ],
+      "typeVersion": 1,
+      "id": "c2bae866-dbe0-40c7-9c56-9f978d4d109f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "TASK 2\n",
+        "height": 80,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1712,
+        -880
+      ],
+      "typeVersion": 1,
+      "id": "9cd321a8-ecf4-4a50-83e8-199f7f510824",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "TASK 3",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2048,
+        -384
+      ],
+      "typeVersion": 1,
+      "id": "8fba8e25-b83f-4751-b242-35853d724abd",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "zahlungseingang",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2112,
+        -272
+      ],
+      "id": "3e22d3bd-a3ff-400a-8e04-6ebf8b37ff29",
+      "name": "payment received1",
+      "webhookId": "83747427-02b9-4545-af54-fd729484d67f"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "deal",
+        "stage": "6562303218",
+        "additionalFields": {
+          "amount": "={{ $('Map payment2').item.json.amount }}",
+          "closeDate": "={{ $now.toISO() }}",
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "invoice_no",
+                "value": "={{ $('Map payment2').item.json.invoice_no }}"
+              }
+            ]
+          },
+          "description": "=Event {{ $('Map payment2').item.json.event_id }} · payment {{ $('Map payment2').item.json.payment_id }}",
+          "dealName": "=Zahlung {{ $('Map payment2').item.json.invoice_no }} – {{ $('Map payment2').item.json.amount }} €",
+          "pipeline": "default"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -1552,
+        -272
+      ],
+      "id": "1ff5c46e-9fce-49b4-9908-350bdc2f3d16",
+      "name": "book payment",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "Yz7VF0onJBXG7yg3",
+          "name": "n8n deals"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node \"Classify response\" (Task 2 version)\n// The HubSpot node (On Error: Continue) outputs only { error: \"<message>\" }.\n// n8n uses fixed messages per HTTP status, so the status can be read back:\nfunction statusOf(msg) {\n  const m = String(msg).toLowerCase();\n  if (m.includes('too many requests')) return 429;\n  if (m.includes('service unavailable')) return 503;\n  if (m.includes('bad gateway')) return 502;\n  if (m.includes('gateway timed out')) return 504;\n  if (m.includes('timed out') || m.includes('timeout') || m.includes('econnreset')) return 0;  // outcome unknown\n  if (m.includes('not able to process') || m.includes('failed to process')) return 500;\n  if (m.includes('authorization failed')) return 401;\n  if (m.includes('forbidden')) return 403;\n  if (m.includes('could not be found')) return 404;\n  if (m.includes('bad request')) return 400;\n  if (m.includes('invalid or could not be processed') || m.includes('already') || m.includes('conflict')) return 409; // other 4xx, e.g. unique payment_idem_key taken\n  return 422;\n}\nconst RETRY = [429, 500, 502, 503, 504];   // temporary: waiting helps\nconst CHECK_FIRST = [409, 423];            // look at the target first\nreturn $input.all().map(item => {\n  const code = item.json.error ? statusOf(item.json.error) : 200;  // no error = deal created\n  let decision;\n  if (code >= 200 && code < 300) decision = 'success';\n  else if (RETRY.includes(code)) decision = 'retry';\n  else if (CHECK_FIRST.includes(code) || code === 0) decision = 'check';\n  else decision = 'fix';            // 400 401 403 404 422 → no retry\n  return { json: { ...item.json, decision } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1360,
+        -304
+      ],
+      "id": "348f2a56-d26d-448b-8670-9aee72a11387",
+      "name": "classify response1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "38bde53c-db22-4e9d-9582-62f132a21f9c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "success"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f296ca67-2981-406c-b87a-22e3e5d6affc",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "retry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "retry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edf86831-17ff-4f36-b9f1-8e391b00dec5",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "fix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fix"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "77df35d0-ed66-416d-8b81-1b6cb829a9bb",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none",
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1056,
+        -304
+      ],
+      "id": "faac4390-179c-4eef-907d-402fea34a409",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.waitSeconds }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        -288
+      ],
+      "id": "6227da85-631f-435e-8cf8-c18888df82b3",
+      "name": "Wait1",
+      "webhookId": "77e798bb-e258-406d-bc3b-dd5ceaf526ee",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ JSON.stringify({ event_id: $json.event_id, idem_key: $json.idem_key, invoice_no: $json.invoice_no, payment_id: $json.payment_id, final_status: $json.final_status, last_status: $json.last_status, attempt: $json.attempt, workflow_version: $json.workflow_version, last_step: 'none', last_response: $json.last_response }) }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -96
+      ],
+      "id": "4eb60b53-162b-4a5a-b839-d2ee3f1490c1",
+      "name": "Stop and Error1"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "deal",
+        "operation": "search",
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "payment_idem_key",
+                    "value": "={{ $json.idem_key }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -832,
+        -48
+      ],
+      "id": "8c6f8186-1669-4377-85b2-26d5d17c2d01",
+      "name": "Search for deals1",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "Yz7VF0onJBXG7yg3",
+          "name": "n8n deals"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node \"Map payment\" – Mode: Run Once for All Items\n// Pulls the fields we need out of the webhook body and builds the idempotency key.\nreturn $input.all().map(item => {\n  const b = item.json.body || {};\n  const d = b.data || {};\n  return {\n    json: {\n      event_id: b.id,                       // e.g. evt_7Q2M9K\n      event_type: b.type,                   // e.g. payment.succeeded\n      payment_id: d.payment_id,\n      invoice_no: d.invoice_no,\n      amount: d.amount,\n      currency: d.currency || 'EUR',\n      customer_email: d.email,\n      idem_key: `${d.payment_id}:${b.type}`, // business key, not the timestamp\n      workflow_version: 'v1.0.0',\n      // test helper: comma-separated status codes per attempt, e.g. \"503,429,200\"\n      simulate: b.simulate || '200',\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1936,
+        -272
+      ],
+      "id": "7f28c9bc-7033-4348-a8a8-a48d46e685e2",
+      "name": "Map payment2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node \"Count attempt\" – Mode: Run Once for All Items\n// First pass: comes from the idempotency check (no 'decision' yet) → take the mapped payment.\n// Later passes: come back from the Wait node and already carry the payment + attempt.\nreturn $input.all().map(item => {\n  const base = ('decision' in item.json) ? item.json : { ...$('Map payment').first().json };\n  return { json: { ...base, attempt: (base.attempt || 0) + 1 } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1760,
+        -272
+      ],
+      "id": "ed0ec7ef-75d7-429a-8f24-25e307335e8a",
+      "name": "count attempt"
+    },
+    {
+      "parameters": {
+        "content": "I will come back for task4 - task6\n\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1872,
+        144
+      ],
+      "typeVersion": 1,
+      "id": "80f471a3-8c26-46ce-8f5c-7aaf4c52ad0d",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Map payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map payment": {
+      "main": [
+        [
+          {
+            "node": "Create a deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a deal": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create an engagement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "payment received": {
+      "main": [
+        [
+          {
+            "node": "Map payment1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "book payment1": {
+      "main": [
+        [
+          {
+            "node": "classify response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "classify response": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search for deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map payment1": {
+      "main": [
+        [
+          {
+            "node": "book payment1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "payment received1": {
+      "main": [
+        [
+          {
+            "node": "Map payment2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "book payment": {
+      "main": [
+        [
+          {
+            "node": "classify response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "classify response1": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search for deals1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map payment2": {
+      "main": [
+        [
+          {
+            "node": "count attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "count attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "count attempt": {
+      "main": [
+        [
+          {
+            "node": "book payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e2843a8d-36fa-4a60-a05f-0df8db59e3a5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "O6T2fNeD4UVA1VWy",
+  "tags": []
+}

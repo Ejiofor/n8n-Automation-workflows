@@ -1,0 +1,158 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "consulting form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "city"
+            },
+            {
+              "fieldLabel": "fullname"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -192,
+        16
+      ],
+      "id": "c59c548a-99d9-4cac-8476-b30ee6be7a1b",
+      "name": "On form submission",
+      "webhookId": "464af88e-5c3e-44e2-9d2d-ab58ac9f3409"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RHoDXipecFCKbfXxaNxigPLIq81qv_CdR4eqXvooG-M",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RHoDXipecFCKbfXxaNxigPLIq81qv_CdR4eqXvooG-M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Tabellenblatt1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RHoDXipecFCKbfXxaNxigPLIq81qv_CdR4eqXvooG-M/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.fullname }}",
+            "Service ": "={{ $json.city }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service ",
+              "displayName": "Service ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        16,
+        16
+      ],
+      "id": "3f22891d-67d8-4b88-ab1a-9e9988a0b671",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WL1Rcc3nN8CuVjHn",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "nwofor@ymail.com",
+        "subject": "city service",
+        "message": "=Hi what up !\nmy name is  {{ $json.Name }}  and I provide services about city: {{ $json['Service '] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        16
+      ],
+      "id": "7f310388-b475-42ed-9bd1-5ae9fb184a8c",
+      "name": "Send a message",
+      "webhookId": "2d36c303-96de-4ee8-b92b-0df30ab72cf8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tUEbJnsP5XIf7s",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "22b4dacf-717b-422a-871a-98980ef8b3f7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "KTQkUmJMCKHXrL1s",
+  "tags": []
+}
