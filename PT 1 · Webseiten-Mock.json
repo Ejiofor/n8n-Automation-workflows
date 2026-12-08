@@ -1,0 +1,114 @@
+{
+  "name": "PT 1 · Webseiten-Mock",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## PT 1 · Webseiten-Mock\nLiefert einfache Übungsseiten für sieben Firmen, damit niemand echte Firmen-Websites abfragt.\n\n**Einmal einrichten:** Workflow **veröffentlichen** (Publish).\n\n**Aufruf:** Production URL des Knotens **Webseiten-Anfrage** plus\n`?domain=siemens.com&seite=impressum`\n\nSeiten: `start`, `impressum`, `karriere`. Domains: siemens.com, telekom.com, sap.com, bosch.com, deutschebahn.com, allianz.com, feinmechanik-brandt.example.com. Alles andere liefert 404.\n\nOptional: `&version=2` zeigt ein Impressum nach einem „Relaunch“ mit anderem HTML.\n\nJeder Aufruf ist eine Ausführung (wichtig für n8n Cloud).",
+        "height": 380,
+        "width": 560,
+        "color": 7
+      },
+      "id": "6b6341b7-f6c2-4895-81b8-c38df681fc99",
+      "name": "Notiz",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "path": "webseiten",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8e695eef-f91b-4a4e-87ee-b8e732649eb2",
+      "name": "Webseiten-Anfrage",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        48,
+        512
+      ],
+      "webhookId": "c2245407-e739-064c-ef4b-6b25c0c5bd5e"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\n// Übungsseiten für die Praxistage. Keine echten Websites: nur das Impressum\n// enthält echte Pflichtangaben (Stand Dezember 2026), alle anderen Texte und Zahlen sind erfunden.\nconst sites = {\n  'siemens.com': {\n    name: 'Siemens', firmierung: 'Siemens Aktiengesellschaft',\n    strasse: 'Werner-von-Siemens-Straße 1', ort: '80333 München',\n    register: 'Amtsgericht Berlin-Charlottenburg, HRB 12300; Amtsgericht München, HRB 6684',\n    text: 'Technologie für Industrie, Infrastruktur, Mobilität und Gesundheit.', stellen: 1180 },\n  'telekom.com': {\n    name: 'Deutsche Telekom', firmierung: 'Deutsche Telekom AG',\n    strasse: 'Friedrich-Ebert-Allee 140', ort: '53113 Bonn',\n    register: 'Amtsgericht Bonn, HRB 6794',\n    text: 'Netze, Mobilfunk und digitale Dienste für Privat- und Geschäftskunden.', stellen: 940 },\n  'sap.com': {\n    name: 'SAP', firmierung: 'SAP SE',\n    strasse: 'Dietmar-Hopp-Allee 16', ort: '69190 Walldorf',\n    register: 'Amtsgericht Mannheim, HRB 719915',\n    text: 'Software für Unternehmensprozesse.', stellen: 760 },\n  'bosch.com': {\n    name: 'Bosch', firmierung: 'Robert Bosch GmbH',\n    strasse: 'Robert-Bosch-Platz 1', ort: '70839 Gerlingen-Schillerhöhe',\n    register: 'Amtsgericht Stuttgart, HRB 14000',\n    text: 'Technik und Dienstleistungen in Mobilität, Industrie, Konsumgütern und Gebäuden.', stellen: 1320 },\n  'deutschebahn.com': {\n    name: 'Deutsche Bahn', firmierung: 'Deutsche Bahn AG',\n    strasse: 'Potsdamer Platz 2', ort: '10785 Berlin',\n    register: 'Amtsgericht Berlin-Charlottenburg, HRB 50000',\n    text: 'Personen- und Güterverkehr auf der Schiene.', stellen: 2050 },\n  'allianz.com': {\n    name: 'Allianz', firmierung: 'Allianz SE',\n    strasse: 'Königinstraße 28', ort: '80802 München',\n    register: 'Amtsgericht München, HRB 164232',\n    text: 'Versicherungen und Vermögensverwaltung.', stellen: 610 },\n  'feinmechanik-brandt.example.com': {\n    name: 'Feinmechanik Brandt', firmierung: 'Feinmechanik Brandt GmbH',\n    strasse: 'Werkstraße 12', ort: '09126 Chemnitz',\n    register: 'Amtsgericht Chemnitz, HRB 99999 (erfunden)',\n    text: 'Präzisionsteile in kleinen Serien. Unser Team: 45 Mitarbeitende.', stellen: 3, team: 45 },\n};\n\nconst q = $json.query || {};\nconst domain = String(q.domain || '').trim().toLowerCase().replace(/^www\\./, '');\nconst seite = String(q.seite || 'start').trim().toLowerCase();\nconst v2 = String(q.version || '') === '2';\nconst s = sites[domain];\n\nconst huelle = (titel, inhalt) => `<!doctype html>\n<html lang=\"de\">\n<head><meta charset=\"utf-8\"><title>${titel}</title><meta name=\"robots\" content=\"noindex\"></head>\n<body>\n<p class=\"hinweis\">Übungsseite für die Praxistage, keine echte Website.</p>\n${inhalt}\n</body>\n</html>`;\n\nif (!s) {\n  return { json: { status: 404, body: huelle('Nicht gefunden', '<h1>404 – Seite nicht gefunden</h1>') } };\n}\n\nconst nav = `<nav><a href=\"?domain=${domain}&seite=start\">Start</a> · <a href=\"?domain=${domain}&seite=karriere\">Karriere</a> · <a href=\"?domain=${domain}&seite=impressum\">Impressum</a></nav>`;\n\nlet inhalt;\nif (seite === 'start') {\n  inhalt = `${nav}\n<main>\n<h1 class=\"name\">${s.name}</h1>\n<p class=\"beschreibung\">${s.text}</p>\n</main>`;\n} else if (seite === 'impressum' && !v2) {\n  inhalt = `${nav}\n<main>\n<h1>Impressum</h1>\n<section class=\"anbieter\">\n<h2>Anbieter</h2>\n<p class=\"firmierung\">${s.firmierung}</p>\n<p class=\"anschrift\">${s.strasse}<br>${s.ort}</p>\n</section>\n<section class=\"eintrag\">\n<h2>Registereintrag</h2>\n<p class=\"register\">${s.register}</p>\n</section>\n</main>`;\n} else if (seite === 'impressum' && v2) {\n  // Relaunch-Variante: gleiche Angaben, andere Struktur\n  inhalt = `${nav}\n<main>\n<h1>Rechtliche Hinweise</h1>\n<dl class=\"pflichtangaben\">\n<dt>Unternehmen</dt><dd data-feld=\"name\">${s.firmierung}</dd>\n<dt>Adresse</dt><dd data-feld=\"adresse\">${s.strasse}, ${s.ort}</dd>\n<dt>Handelsregister</dt><dd data-feld=\"register\">${s.register}</dd>\n</dl>\n</main>`;\n} else if (seite === 'karriere') {\n  inhalt = `${nav}\n<main>\n<h1>Karriere bei ${s.name}</h1>\n<p>Offene Stellen: <span class=\"stellen\">${s.stellen.toLocaleString('de-DE')}</span> (Übungswert)</p>\n</main>`;\n} else {\n  return { json: { status: 404, body: huelle('Nicht gefunden', '<h1>404 – Seite nicht gefunden</h1>') } };\n}\nreturn { json: { status: 200, body: huelle(`${s.name} – ${seite}`, inhalt) } };\n"
+      },
+      "id": "23903420-7b63-4158-b350-001d676e67ff",
+      "name": "Seite bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3314ebda-4110-4c63-aa06-4d86c26a22bd",
+      "name": "Seite senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        512
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webseiten-Anfrage": {
+      "main": [
+        [
+          {
+            "node": "Seite bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seite bauen": {
+      "main": [
+        [
+          {
+            "node": "Seite senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7360ea2f-4d7f-4264-a69e-a10c635937f5",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "EMnk5yB1oJ5Yw8Ix",
+  "tags": []
+}

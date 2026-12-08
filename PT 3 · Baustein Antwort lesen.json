@@ -1,0 +1,50 @@
+{
+  "name": "PT 3 · Baustein Antwort lesen",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Baustein für PT 3: Antwort lesen\nDiesen Knoten markieren, kopieren (Strg/Cmd + C) und in deinen eigenen Workflow **PT 3 · Eingang** einfügen (Strg/Cmd + V), direkt hinter den Webhook **Tally-Eingang**.\n\nEr sucht die Tally-Felder über ihre **Beschriftung** (Label), macht aus Options-IDs Text und baut aus der Website die Domain. Heißen die Fragen in deinem Formular anders, bleiben die Felder leer: dann die Labels im Code anpassen.",
+        "height": 260,
+        "width": 580,
+        "color": 7
+      },
+      "id": "27e78a15-a707-47f4-91c2-bbb8f29f1c6c",
+      "name": "Notiz",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Tally-Antwort in ein festes Format bringen. Gelesen wird über die Frage-Bezeichnung (label).\nconst felder = $json.body?.data?.fields ?? [];\n\nconst wert = (label) => {\n  const f = felder.find(x => x.label === label);\n  if (!f || f.value === null || f.value === undefined) return '';\n  // Dropdown & Co.: Tally schickt die IDs der gewählten Optionen, der Text steht in options\n  if (Array.isArray(f.value) && Array.isArray(f.options)) {\n    return f.options.filter(o => f.value.includes(o.id)).map(o => o.text).join(', ');\n  }\n  return String(f.value).trim();\n};\n\nconst website = wert('Website des Unternehmens');\nconst domain = website.toLowerCase()\n  .replace(/^https?:\\/\\//, '')   // Protokoll weg\n  .replace(/^www\\./, '')          // www. weg\n  .split(/[\\/?#]/)[0];            // Pfad weg\n\nreturn {\n  json: {\n    request_id: $json.body?.data?.submissionId ?? '',\n    vorname: wert('Vorname'),\n    nachname: wert('Nachname'),\n    email: wert('Geschäftliche E-Mail').toLowerCase(),\n    firma: wert('Unternehmen'),\n    website,\n    domain,\n    position: wert('Position'),\n    thema: wert('Thema'),\n  },\n};"
+      },
+      "id": "8eeb7720-6e7a-4f87-811e-59e1c9048c49",
+      "name": "Antwort lesen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        480
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c8f82987-446a-4bc3-8de0-f0c265341891",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "vFTgV5ueQ8Ng2LRH",
+  "tags": []
+}

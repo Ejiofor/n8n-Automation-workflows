@@ -1,0 +1,570 @@
+{
+  "name": "Tallyform-Eingang",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tally-eingang",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1216,
+        -272
+      ],
+      "id": "c86e6a4f-e740-408b-a6b7-16cef809975b",
+      "name": "Webhook",
+      "webhookId": "f871425c-5298-4585-b3f2-04688e3f875d"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Tally-Antwort in ein festes Format bringen. Gelesen wird über die Frage-Bezeichnung (label).\nconst felder = $json.body?.data?.fields ?? [];\n\nconst wert = (label) => {\n  const f = felder.find(x => x.label === label);\n  if (!f || f.value === null || f.value === undefined) return '';\n  // Dropdown & Co.: Tally schickt die IDs der gewählten Optionen, der Text steht in options\n  if (Array.isArray(f.value) && Array.isArray(f.options)) {\n    return f.options.filter(o => f.value.includes(o.id)).map(o => o.text).join(', ');\n  }\n  return String(f.value).trim();\n};\n\nconst website = wert('Website des Unternehmens');\nconst domain = website.toLowerCase()\n  .replace(/^https?:\\/\\//, '')   // Protokoll weg\n  .replace(/^www\\./, '')          // www. weg\n  .split(/[\\/?#]/)[0];            // Pfad weg\n\nreturn {\n  json: {\n    request_id: $json.body?.data?.submissionId ?? '',\n    vorname: wert('Vorname'),\n    nachname: wert('Nachname'),\n    email: wert('Geschäftliche E-Mail').toLowerCase(),\n    firma: wert('Unternehmen'),\n    website,\n    domain,\n    position: wert('Position'),\n    thema: wert('Thema'),\n  },\n};"
+      },
+      "id": "8f7ba31e-5d6f-4d68-a70c-ebf3a924c884",
+      "name": "Antwort lesen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -960,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b702805-eee3-419a-9501-4a6d5d024461",
+              "name": "hubspot_basis_url",
+              "value": "https://api.hubapi.com",
+              "type": "string"
+            },
+            {
+              "id": "b77ed360-5992-49ff-89ce-b76c57f12d62",
+              "name": "clay_webhook_url",
+              "value": "https://api.clay.com/v3/sources/webhook/pull-in-data-from-a-webhook-3dc5feda-5451-48a9-a570-9b43ccf16895",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -752,
+        -272
+      ],
+      "id": "0a245c89-5fba-476d-b88f-297a62bd6247",
+      "name": "Einstellungen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c5f889fe-35c6-4cc9-a4ec-b9b168761db8",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8412e0c5-bc66-4014-8e58-9099a1cf04dc",
+              "leftValue": "={{ $json.domain }}",
+              "rightValue": ".",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -544,
+        -272
+      ],
+      "id": "4f9ad9dc-5fe7-4ba6-813c-ed5c3c286e2f",
+      "name": "pflichtangaben da?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -176
+      ],
+      "id": "95afd2c2-c60e-497a-90f2-ba7df2f292c7",
+      "name": "unvollständig"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.hubspot_basis_url }}/crm/objects/2026-09/companies/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'domain', operator: 'EQ', value: $('Antwort lesen').item.json.domain } ] } ], properties: ['name', 'domain', 'anreicherung_status', 'website_status'], limit: 1 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -112,
+        -368
+      ],
+      "id": "edfb5568-7e7b-4547-af4a-b218ea6fc339",
+      "name": "HTTP Request",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "9lq70FCYEtMmNGpL",
+          "name": "Hubspot service key praxistage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3798c635-c130-4161-ac2b-6fc0abcaf02b",
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        96,
+        -368
+      ],
+      "id": "650100dd-7955-4d95-9003-14040f09ec36",
+      "name": "Firma schon da?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.hubspot_basis_url }}/crm/objects/2026-09/companies",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { name: $('Antwort lesen').item.json.firma, domain: $('Antwort lesen').item.json.domain } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        304,
+        -272
+      ],
+      "id": "e634f8c9-dcd0-43e0-9f36-172660867022",
+      "name": "Firma-anlegen",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "9lq70FCYEtMmNGpL",
+          "name": "Hubspot service key praxistage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "First run  PT 2 · Testanfragen senden and then have a look at the execution tab of this workflow for the result\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -896,
+        -512
+      ],
+      "typeVersion": 1,
+      "id": "c5456a54-40bb-4175-af66-c0690185463e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2c72c2d-5626-4a70-8778-ccd94ba3d57c",
+              "name": "firma_id",
+              "value": "={{ $json.results ? $json.results[0].id : $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "d61b73eb-aa3d-4ed2-8660-1ab3d1278a4b",
+              "name": "firma_neu",
+              "value": "={{ !$json.results }}",
+              "type": "boolean"
+            },
+            {
+              "id": "ebb00a6c-2e28-44d3-a132-0117c9d82ee8",
+              "name": "website_fehlt",
+              "value": "={{ $json.results ? !$json.results[0].properties.website_status : true }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        -384
+      ],
+      "id": "965c6d9d-2b9d-43d7-8828-4408e021264b",
+      "name": "Firma merken"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.hubspot_basis_url }}/crm/objects/2026-09/contacts/batch/upsert",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ inputs: [ { id: $json.email, idProperty: 'email', properties: { email: $json.email, firstname: $json.vorname, lastname: $json.nachname, jobtitle: $json.position, company: $json.firma, tally_submission_id: $json.request_id, anfrage_thema: $json.thema, hs_legal_basis: 'Legitimate interest – prospect/lead' } } ] }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -336,
+        -368
+      ],
+      "id": "a6a1822a-2e38-46d6-86e6-b3ea5dc144d2",
+      "name": "Kontakt anlegen oder aktualisieren",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "9lq70FCYEtMmNGpL",
+          "name": "Hubspot service key praxistage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Einstellungen').item.json.hubspot_basis_url }}/crm/objects/2026-09/contact/{{ $('Kontakt anlegen oder aktualisieren').item.json.results[0].id }}/associations/default/company/{{ $json.firma_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        704,
+        -384
+      ],
+      "id": "f63f6084-709f-4c86-b530-3bc29d877cc2",
+      "name": "Kontakt mit Firma verknüpfen",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "9lq70FCYEtMmNGpL",
+          "name": "Hubspot service key praxistage"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -224
+      ],
+      "id": "474d5af2-ad70-4c8f-99a9-db24fb595625",
+      "name": "Firma unbekannt"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c9891cb5-7429-4da9-9a18-484ff17efdbf",
+              "leftValue": "={{ $('Firma merken').item.json.firma_neu }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        912,
+        -384
+      ],
+      "id": "78ea9fe1-36b4-4bbd-b9fb-3063a090c0ad",
+      "name": "Neue Firma"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.clay_webhook_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-clay-webhook-idempotency-key",
+              "value": "={{ $('Antwort lesen').item.json.request_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ request_id: $('Antwort lesen').item.json.request_id, hubspot_firma_id: $('Firma merken').item.json.firma_id, firma: $('Antwort lesen').item.json.firma, domain: $('Antwort lesen').item.json.domain }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1088,
+        -496
+      ],
+      "id": "630808f3-d2c3-463b-a5bb-67d47834a950",
+      "name": "An Clay senden"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Einstellungen').item.json.hubspot_basis_url }}/crm/objects/2026-09/companies/{{ $('Firma merken').item.json.firma_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { anreicherung_status: 'angefragt' } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1296,
+        -496
+      ],
+      "id": "c3916195-548b-48bd-a846-ce9b188e233d",
+      "name": "Status: Angefragt",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "9lq70FCYEtMmNGpL",
+          "name": "Hubspot service key praxistage"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Antwort lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort lesen": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "pflichtangaben da?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pflichtangaben da?": {
+      "main": [
+        [
+          {
+            "node": "Kontakt anlegen oder aktualisieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "unvollständig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Firma schon da?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firma schon da?": {
+      "main": [
+        [
+          {
+            "node": "Firma merken",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firma-anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firma-anlegen": {
+      "main": [
+        [
+          {
+            "node": "Firma merken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firma merken": {
+      "main": [
+        [
+          {
+            "node": "Kontakt mit Firma verknüpfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontakt anlegen oder aktualisieren": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontakt mit Firma verknüpfen": {
+      "main": [
+        [
+          {
+            "node": "Neue Firma",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neue Firma": {
+      "main": [
+        [
+          {
+            "node": "An Clay senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firma unbekannt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "An Clay senden": {
+      "main": [
+        [
+          {
+            "node": "Status: Angefragt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0366202d-f044-482d-b4b4-b82f3d5d1d52",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "d5q1rcL5v6T5rt1T",
+  "tags": []
+}

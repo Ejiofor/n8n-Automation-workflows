@@ -1,0 +1,298 @@
+{
+  "name": "PT 2 · Testanfragen senden",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## PT 2 · Testanfragen senden\nSchickt 10 Anfragen im Format von Tally an deinen Eingangs-Workflow, alle 4 Sekunden eine. So testen alle mit denselben Daten. Jeder Lauf bekommt eigene Submission-IDs, Nr. 10 wiederholt Nr. 1.\n\n1. Im Knoten **Einstellungen** bei `ziel_url` die **Production URL** deines Tally-Eingangs eintragen.\n2. `nur_nr`: 0 = alle 10 Anfragen, 1 bis 10 = nur diese eine (zum Testen einzelner Schritte).\n3. Der Eingangs-Workflow ist veröffentlicht.\n4. **Execute workflow** (alle 10 dauern etwa 40 Sekunden).\n\nAlle Personen und Adressen sind erfunden. Die Firmen sind echt, damit Clay echte Daten findet.",
+        "height": 320,
+        "width": 520,
+        "color": 7
+      },
+      "id": "94e04118-7574-448e-ace3-e8fb8c16cb44",
+      "name": "Notiz",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -16
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "357b819f-c4ee-402d-aa2f-7877a240fa1c",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2440613a-088e-fa70-301a-32a6dc577d81",
+              "name": "ziel_url",
+              "value": "https://landfill-whiff-unknown.ngrok-free.dev/webhook/tally-eingang",
+              "type": "string"
+            },
+            {
+              "id": "86521000-546c-5ce3-65d2-d641e9558238",
+              "name": "nur_nr",
+              "value": "=2",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ad480ed2-761b-4926-9dff-5ec92be64a9a",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"anfragen\": [\n    {\n      \"nr\": 1,\n      \"fall\": \"neue Firma, URL mit Pfad\",\n      \"payload\": {\n        \"eventId\": \"5c844306-9f6b-5571-2015-4f976734f273\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:11:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-001\",\n          \"submissionId\": \"pt-sub-001\",\n          \"respondentId\": \"pt-resp-lhoffmann\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:11:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Lena\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Hoffmann\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"l.hoffmann@siemens.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Siemens AG\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"https://www.siemens.com/de/de.html\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Leiterin Vertriebsprozesse\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 2,\n      \"fall\": \"neue Firma, www-Adresse\",\n      \"payload\": {\n        \"eventId\": \"2d41dd40-8719-b613-5cd0-b1a5cdfcebd0\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:12:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-002\",\n          \"submissionId\": \"pt-sub-002\",\n          \"respondentId\": \"pt-resp-jbecker\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:12:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Jonas\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Becker\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"j.becker@telekom.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Deutsche Telekom\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"www.telekom.com\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Teamleiter Service\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 3,\n      \"fall\": \"neue Firma, Großbuchstaben, Position leer\",\n      \"payload\": {\n        \"eventId\": \"fde702e0-49c8-6b63-e92b-922b9495a3ca\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:13:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-003\",\n          \"submissionId\": \"pt-sub-003\",\n          \"respondentId\": \"pt-resp-mschulz\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:13:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Miriam\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Schulz\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"m.schulz@sap.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"SAP\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"SAP.com\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": null\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 4,\n      \"fall\": \"neue Firma, Schrägstrich am Ende\",\n      \"payload\": {\n        \"eventId\": \"516c316e-6019-48a2-04b6-7462b6bf39c1\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:14:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-004\",\n          \"submissionId\": \"pt-sub-004\",\n          \"respondentId\": \"pt-resp-twagner\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:14:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Tobias\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Wagner\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"t.wagner@bosch.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Robert Bosch\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"https://www.bosch.com/\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Prozessmanager\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 5,\n      \"fall\": \"neue Firma, Pfad ohne Protokoll\",\n      \"payload\": {\n        \"eventId\": \"1bc1a207-cda0-50d3-ce9f-290f9075948d\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:15:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-005\",\n          \"submissionId\": \"pt-sub-005\",\n          \"respondentId\": \"pt-resp-ademir\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:15:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Aylin\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Demir\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"a.demir@db.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Deutsche Bahn\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"deutschebahn.com/de\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Referentin Digitalisierung\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 6,\n      \"fall\": \"Firma schon da (Siemens)\",\n      \"payload\": {\n        \"eventId\": \"ba83973e-6389-5758-3d61-a95cd1338d4b\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:16:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-006\",\n          \"submissionId\": \"pt-sub-006\",\n          \"respondentId\": \"pt-resp-fkrueger\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:16:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Felix\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Krüger\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"f.krueger@siemens.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Siemens\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"siemens.com\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Key Account Manager\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 7,\n      \"fall\": \"neue Firma, ICP passt nicht (Branche)\",\n      \"payload\": {\n        \"eventId\": \"2d097f00-a463-d03b-14d4-ef2ec413b343\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:17:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-007\",\n          \"submissionId\": \"pt-sub-007\",\n          \"respondentId\": \"pt-resp-sneumann\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:17:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Sophie\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Neumann\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"s.neumann@allianz.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Allianz\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"https://www.allianz.com\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Leiterin Schadenprozesse\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 8,\n      \"fall\": \"erfundene Firma, Clay findet nichts\",\n      \"payload\": {\n        \"eventId\": \"2a9b533e-0a14-b6ca-f4a3-38491d2aa637\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:18:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-008\",\n          \"submissionId\": \"pt-sub-008\",\n          \"respondentId\": \"pt-resp-mbrandt\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:18:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Markus\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Brandt\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"m.brandt@feinmechanik-brandt.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Feinmechanik Brandt GmbH\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"feinmechanik-brandt.example.com\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Geschäftsführer\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 9,\n      \"fall\": \"Markenseite statt Konzern, keine Übungsseite\",\n      \"payload\": {\n        \"eventId\": \"269a65da-b3a1-b7f0-7234-a21075ac77b3\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:19:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-009\",\n          \"submissionId\": \"pt-sub-009\",\n          \"respondentId\": \"pt-resp-dweber\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:19:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Daniel\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Weber\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"d.weber@vw.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Volkswagen\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"www.volkswagen.de\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Projektleiter\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    },\n    {\n      \"nr\": 10,\n      \"fall\": \"Wiederholung von Nr. 1 (Tally schickt erneut)\",\n      \"payload\": {\n        \"eventId\": \"e661d659-6bf7-fa01-55fe-35a0203b0bb6\",\n        \"eventType\": \"FORM_RESPONSE\",\n        \"createdAt\": \"2026-12-08T10:20:00.000Z\",\n        \"data\": {\n          \"responseId\": \"pt-resp-001\",\n          \"submissionId\": \"pt-sub-001\",\n          \"respondentId\": \"pt-resp-lhoffmann\",\n          \"formId\": \"pTrAx1\",\n          \"formName\": \"Praxistage Workshop-Anfrage\",\n          \"createdAt\": \"2026-12-08T10:20:00.000Z\",\n          \"fields\": [\n            {\n              \"key\": \"question_vn01\",\n              \"label\": \"Vorname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Lena\"\n            },\n            {\n              \"key\": \"question_nn02\",\n              \"label\": \"Nachname\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Hoffmann\"\n            },\n            {\n              \"key\": \"question_em03\",\n              \"label\": \"Geschäftliche E-Mail\",\n              \"type\": \"INPUT_EMAIL\",\n              \"value\": \"l.hoffmann@siemens.example.com\"\n            },\n            {\n              \"key\": \"question_fi04\",\n              \"label\": \"Unternehmen\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Siemens AG\"\n            },\n            {\n              \"key\": \"question_ws05\",\n              \"label\": \"Website des Unternehmens\",\n              \"type\": \"INPUT_LINK\",\n              \"value\": \"https://www.siemens.com/de/de.html\"\n            },\n            {\n              \"key\": \"question_po06\",\n              \"label\": \"Position\",\n              \"type\": \"INPUT_TEXT\",\n              \"value\": \"Leiterin Vertriebsprozesse\"\n            },\n            {\n              \"key\": \"question_th07\",\n              \"label\": \"Thema\",\n              \"type\": \"DROPDOWN\",\n              \"value\": [\n                \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\"\n              ],\n              \"options\": [\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e01\",\n                  \"text\": \"Vertrieb und CRM\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e02\",\n                  \"text\": \"Marketing-Automation\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e03\",\n                  \"text\": \"Service und Support\"\n                },\n                {\n                  \"id\": \"7b1e9c2a-0d4f-4a61-9a3e-1f2b3c4d5e04\",\n                  \"text\": \"Finanzen und Backoffice\"\n                }\n              ]\n            }\n          ]\n        }\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "3f3c546b-c3e3-45bc-86f3-b3947e21be5a",
+      "name": "Testanfragen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "anfragen",
+        "options": {}
+      },
+      "id": "f203faa4-5220-485b-be34-1aca5998cf67",
+      "name": "Anfragen einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        704,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8671598a-b075-ecd6-b8d4-d99709ed3bf4",
+              "leftValue": "={{ $('Einstellungen').first().json.nur_nr == 0 || $json.nr == $('Einstellungen').first().json.nur_nr }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "77209afb-79ce-4f21-a2ce-6a2e17ef8f78",
+      "name": "Auswahl",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Jeder Lauf bekommt eigene Submission-IDs. Nr. 10 wiederholt Nr. 1 innerhalb desselben Laufs.\nconst p = JSON.parse(JSON.stringify($json.payload));\np.data.submissionId = p.data.submissionId + '-' + $execution.id;\np.data.responseId = p.data.responseId + '-' + $execution.id;\nreturn { json: { nr: $json.nr, fall: $json.fall, payload: p } };"
+      },
+      "id": "1df277ea-d9aa-4156-a933-71a37d7c32d4",
+      "name": "Lauf-ID anhängen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.ziel_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 4000
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "47b6c90f-2fd3-4303-911a-29b5d6006e2a",
+      "name": "An Tally-Eingang senden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9383abd-52e8-dea9-4aae-6d2d32eac4e9",
+              "name": "nr",
+              "value": "={{ $('Anfragen einzeln').item.json.nr }}",
+              "type": "number"
+            },
+            {
+              "id": "e75b82ed-1797-859c-5dd7-0b963cec49a1",
+              "name": "fall",
+              "value": "={{ $('Anfragen einzeln').item.json.fall }}",
+              "type": "string"
+            },
+            {
+              "id": "038f3f75-6402-e415-cc24-0fc41e899b59",
+              "name": "antwort",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "588edf2e-16e2-42ef-9f56-e7333dae3a0a",
+      "name": "Protokoll",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1584,
+        464
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Testanfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testanfragen": {
+      "main": [
+        [
+          {
+            "node": "Anfragen einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfragen einzeln": {
+      "main": [
+        [
+          {
+            "node": "Auswahl",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auswahl": {
+      "main": [
+        [
+          {
+            "node": "Lauf-ID anhängen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lauf-ID anhängen": {
+      "main": [
+        [
+          {
+            "node": "An Tally-Eingang senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "An Tally-Eingang senden": {
+      "main": [
+        [
+          {
+            "node": "Protokoll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "11d3f077-3ef3-42c1-a748-0223e1548580",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "nKmjuOROWkV5Ti1Z",
+  "tags": []
+}

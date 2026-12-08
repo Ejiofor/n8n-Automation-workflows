@@ -1,0 +1,249 @@
+{
+  "name": "PT 0 · HubSpot-Felder anlegen",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## PT 0 · HubSpot-Felder anlegen\nLegt die 13 eigenen Felder an, die die Praxistage-Workflows brauchen. Einmal ausführen reicht.\n\n1. Im Knoten **Feld anlegen** das Credential **HubSpot Praxistage** (Typ HubSpot Service Key) wählen.\n2. **Execute workflow**.\n3. Im Knoten **Protokoll** steht pro Feld „angelegt“ oder „schon vorhanden“.\n\nDer Service Key braucht die Scopes `crm.schemas.contacts.write` und `crm.schemas.companies.write`.",
+        "height": 300,
+        "width": 520,
+        "color": 7
+      },
+      "id": "6281a004-f961-404c-88b1-f56cfb5e71f8",
+      "name": "Notiz",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f6ddb1be-d2ee-461e-a31e-3e1a634c9eac",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20f6b926-6a04-a044-fda6-a650445462a2",
+              "name": "hubspot_basis_url",
+              "value": "https://api.hubapi.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dbf211bd-a0a0-4858-b311-da86351b36db",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"felder\": [\n    {\n      \"objekt\": \"contacts\",\n      \"groupName\": \"contactinformation\",\n      \"name\": \"tally_submission_id\",\n      \"label\": \"Tally Submission-ID\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"ID der Tally-Antwort, schützt vor doppelter Verarbeitung (Praxistage)\"\n    },\n    {\n      \"objekt\": \"contacts\",\n      \"groupName\": \"contactinformation\",\n      \"name\": \"anfrage_thema\",\n      \"label\": \"Anfrage-Thema\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"Thema aus dem Tally-Formular (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"anreicherung_status\",\n      \"label\": \"Anreicherung: Status\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"angefragt, angereichert oder nicht_gefunden (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"clay_branche\",\n      \"label\": \"Clay: Branche\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"Branche laut Clay, Rohwert (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"clay_mitarbeitende\",\n      \"label\": \"Clay: Mitarbeitende\",\n      \"type\": \"number\",\n      \"fieldType\": \"number\",\n      \"description\": \"Mitarbeiterzahl laut Clay (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"clay_abgerufen_am\",\n      \"label\": \"Clay: abgerufen am\",\n      \"type\": \"datetime\",\n      \"fieldType\": \"date\",\n      \"description\": \"Zeitpunkt der Antwort aus Clay (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"icp_passung\",\n      \"label\": \"ICP-Passung\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"passt, passt_nicht oder unbekannt (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"website_firmierung\",\n      \"label\": \"Website: Firmierung\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"Firmierung laut Impressum (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"website_anschrift\",\n      \"label\": \"Website: Anschrift\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"Anschrift laut Impressum (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"website_register\",\n      \"label\": \"Website: Handelsregister\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"Registereintrag laut Impressum (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"website_status\",\n      \"label\": \"Website: Status\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"gefunden, unvollstaendig oder keine_seite (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"website_abgerufen_am\",\n      \"label\": \"Website: abgerufen am\",\n      \"type\": \"datetime\",\n      \"fieldType\": \"date\",\n      \"description\": \"Zeitpunkt des Impressum-Abrufs (Praxistage)\"\n    },\n    {\n      \"objekt\": \"companies\",\n      \"groupName\": \"companyinformation\",\n      \"name\": \"manuell_gesperrt\",\n      \"label\": \"Manuell gesperrt\",\n      \"type\": \"string\",\n      \"fieldType\": \"text\",\n      \"description\": \"ja = n8n überschreibt Branche und Mitarbeitende nicht (Praxistage, Zusatzaufgabe)\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "f42a934f-a82c-4bdb-8c4c-105268998d77",
+      "name": "Feldliste",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "felder",
+        "options": {}
+      },
+      "id": "94ae152f-1c05-4901-a652-ec2ab05aa588",
+      "name": "Felder einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        704,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.hubspot_basis_url }}/crm/properties/2026-09/{{ $json.objekt }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "groupName",
+              "value": "={{ $json.groupName }}"
+            },
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "label",
+              "value": "={{ $json.label }}"
+            },
+            {
+              "name": "type",
+              "value": "={{ $json.type }}"
+            },
+            {
+              "name": "fieldType",
+              "value": "={{ $json.fieldType }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "df2a1990-2aa1-4c6b-a950-b716c5cba8b4",
+      "name": "Feld anlegen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        448
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "9lq70FCYEtMmNGpL",
+          "name": "Hubspot service key praxistage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "475a9391-9db5-5fa5-358d-671348ccd62f",
+              "name": "objekt",
+              "value": "={{ $('Felder einzeln').item.json.objekt }}",
+              "type": "string"
+            },
+            {
+              "id": "045b6a83-a77f-7815-0669-5f8931c35d7c",
+              "name": "feld",
+              "value": "={{ $('Felder einzeln').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "38373112-6f58-a3de-5feb-24e7b60f252b",
+              "name": "ergebnis",
+              "value": "={{ $json.statusCode === 201 || $json.statusCode === 200 ? 'angelegt' : ($json.statusCode === 409 ? 'schon vorhanden' : 'Fehler ' + $json.statusCode + ': ' + ($json.body && $json.body.message ? $json.body.message : '')) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a5814ed-0644-4bb5-93e8-80067e88a2c2",
+      "name": "Protokoll",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        448
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Feldliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feldliste": {
+      "main": [
+        [
+          {
+            "node": "Felder einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Felder einzeln": {
+      "main": [
+        [
+          {
+            "node": "Feld anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feld anlegen": {
+      "main": [
+        [
+          {
+            "node": "Protokoll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "429f15b6-8a79-443e-a979-0bb47e8412bd",
+  "meta": {
+    "instanceId": "e7a995883c1471e7bc742cb67fb5d50c4b7cb10672756cf74307db28fd55481d"
+  },
+  "nodeGroups": [],
+  "id": "d1LKzh8F8GkY53E4",
+  "tags": []
+}
